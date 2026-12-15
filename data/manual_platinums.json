@@ -1,0 +1,26 @@
+[
+  {
+    "game_title": "Assassin's Creed™ Black Flag Resynced",
+    "platform": "PS5",
+    "np_communication_id": "NPWR50213_00",
+    "total_trophies": 50,
+    "platinum": {
+      "name": "Prizes, Plunder, and Adventure!",
+      "detail": "Win every trophy",
+      "icon_url": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR50213_00/2f978388-9cfe-4a6e-a7e4-5e1f9fd5b216.png",
+      "type": "platinum",
+      "rarity": "Ultra Rare",
+      "earned_rate": "5.0",
+      "earned_at": "2026-12-15T12:17:04Z"
+    },
+    "unlocked_by": {
+      "name": "Last To Leave",
+      "detail": "Take a seat on a burning ship",
+      "icon_url": "https://psnobj.prod.dl.playstation.net/psnobj/NPWR50213_00/a15751d6-b065-4e41-bfba-009e0076f443.png",
+      "type": "silver",
+      "rarity": "Rare",
+      "earned_rate": "15.7"
+    },
+    "earned_at": "2026-12-15T12:17:04Z"
+  }
+]

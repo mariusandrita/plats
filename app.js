@@ -62,12 +62,14 @@ function buildCard(entry, mediaMap) {
 
   const mediaWrap = document.createElement("div");
   const filename = mediaMap[entry.np_communication_id];
+  const screenshot = mediaMap[entry.np_communication_id + ":screenshot"];
 
   if (filename) {
     mediaWrap.className = "card-media";
     const el = mediaEl(filename);
     mediaWrap.appendChild(el);
     if (el.tagName === "VIDEO") {
+      if (screenshot) el.poster = "media/" + screenshot;
       mediaWrap.addEventListener("mouseenter", () => el.play().catch(() => {}));
       mediaWrap.addEventListener("mouseleave", () => el.pause());
     }
@@ -135,7 +137,7 @@ function buildCard(entry, mediaMap) {
   card.appendChild(mediaWrap);
   card.appendChild(body);
 
-  card.addEventListener("click", () => openLightbox(entry, filename));
+  card.addEventListener("click", () => openLightbox(entry, filename, screenshot));
 
   return card;
 }
@@ -159,7 +161,7 @@ function trophyBlock(eyebrow, trophy) {
   `;
 }
 
-function openLightbox(entry, filename) {
+function openLightbox(entry, filename, screenshot) {
   const lightbox = document.getElementById("lightbox");
   const content = document.getElementById("lightbox-content");
   content.innerHTML = "";
@@ -171,6 +173,29 @@ function openLightbox(entry, filename) {
     if (el.tagName === "VIDEO") el.autoplay = true;
     mediaWrap.appendChild(el);
     content.appendChild(mediaWrap);
+    if (screenshot && el.tagName === "VIDEO") {
+      el.poster = "media/" + screenshot;
+      const still = mediaEl(screenshot);
+      still.alt = entry.game_title + " platinum trophy screenshot";
+      const controls = document.createElement("div");
+      controls.className = "capture-switch";
+      const videoButton = document.createElement("button");
+      const imageButton = document.createElement("button");
+      videoButton.textContent = "Video";
+      imageButton.textContent = "Screenshot";
+      function selectCapture(showVideo) {
+        videoButton.setAttribute("aria-pressed", String(showVideo));
+        imageButton.setAttribute("aria-pressed", String(!showVideo));
+        if (!showVideo) el.pause();
+        mediaWrap.replaceChildren(showVideo ? el : still);
+        if (showVideo) el.play().catch(() => {});
+      }
+      videoButton.onclick = () => selectCapture(true);
+      imageButton.onclick = () => selectCapture(false);
+      controls.append(videoButton, imageButton);
+      content.appendChild(controls);
+      selectCapture(true);
+    }
   }
 
   const info = document.createElement("div");
@@ -235,7 +260,9 @@ async function main() {
     fetchJson("data/milestones.json"),
   ]);
 
-  const all = [...(synced || []), ...(manual || [])];
+  // Prefer PSN data after a manually added platinum is synced.
+  const syncedIds = new Set((synced || []).map(e => e.np_communication_id));
+  const all = [...(synced || []), ...(manual || []).filter(e => !syncedIds.has(e.np_communication_id))];
   all.sort((a, b) => new Date(b.earned_at) - new Date(a.earned_at));
 
   const timeline = document.getElementById("timeline");
